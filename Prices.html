@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Crypto Prices</title>
+    <style>
+        body { font-family: Arial; padding: 40px; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid #ddd; padding: 12px; }
+        th { background-color: #f4f4f4; }
+    </style>
+</head>
+<body>
+    <h1>Live Crypto Prices</h1>
+    <table id="crypto-table">
+        <thead>
+            <tr>
+                <th>Token</th>
+                <th>Price (USD)</th>
+                <th>Market Cap</th>
+                <th>24h Change</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Data will appear here -->
+        </tbody>
+    </table>
+
+    <script>
+        async function fetchCryptoData() {
+            const url = "https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=bitcoin,ethereum,tether,dogecoin,solana";
+            const response = await fetch(url);
+            const data = await response.json();
+            const tbody = document.getElementById('crypto-table').getElementsByTagName('tbody')[0];
+            tbody.innerHTML = '';
+
+            data.forEach(coin => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${coin.name} (<b>${coin.symbol.toUpperCase()}</b>)</td>
+                    <td>$${coin.current_price.toLocaleString()}</td>
+                    <td>$${coin.market_cap.toLocaleString()}</td>
+                    <td style="color: ${coin.price_change_percentage_24h >= 0 ? 'green' : 'red'};">
+                        ${coin.price_change_percentage_24h.toFixed(2)}%
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+        fetchCryptoData();
+        setInterval(fetchCryptoData, 60000); // refresh every 60 seconds
+    </script>
+</body>
+</html>
